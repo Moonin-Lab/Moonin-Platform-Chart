@@ -1,0 +1,58 @@
+{{- if .Values.runtimeSecurityNotifications.enabled }}
+{{- $cfg := .Values.runtimeSecurityNotifications }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ printf "%s-runtime-notifications" (include "moonin-ingestion-api.fullname" . | trunc 40 | trimSuffix "-") }}
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app.kubernetes.io/instance: {{ .Release.Name }}
+      app.kubernetes.io/component: runtime-security-notifications
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/instance: {{ .Release.Name }}
+        app.kubernetes.io/component: runtime-security-notifications
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        seccompProfile:
+          type: RuntimeDefault
+      {{- with .Values.imagePullSecrets }}
+      imagePullSecrets: {{ toYaml . | nindent 8 }}
+      {{- end }}
+      containers:
+        - name: evaluator
+          image: {{ required "runtimeSecurityNotifications.image is required" $cfg.image | quote }}
+          imagePullPolicy: IfNotPresent
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+          resources: {{ toYaml $cfg.resources | nindent 12 }}
+          env:
+            - name: TELEMETRY_SIGNAL_TYPE
+              value: runtime-security
+            - name: NATS_URL
+              value: {{ .Values.env.natsUrl | quote }}
+            - name: NATS_SUBJECT_ENV
+              value: {{ .Values.env.natsSubjectEnv | quote }}
+            - name: JETSTREAM_STREAM_NAME
+              value: {{ default "INGESTION" .Values.workers.jetstream.streamName | quote }}
+            - name: REDIS_ADDR
+              value: {{ required "runtimeSecurityNotifications.redisAddress is required" $cfg.redisAddress | quote }}
+            - name: RUNTIME_SECURITY_LEGACY_CLUSTERS
+              value: {{ join "," $cfg.legacyClusters | quote }}
+            - name: DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.databaseSecret.name }}
+                  key: {{ .Values.databaseSecret.key }}
+{{- end }}

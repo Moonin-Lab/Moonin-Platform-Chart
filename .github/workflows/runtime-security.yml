@@ -1,0 +1,39 @@
+name: Runtime Security Helm checks
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  helm:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: azure/setup-helm@v4
+        with:
+          version: v3.15.1
+      - run: helm lint .
+      - run: |
+          helm template security-ci . \
+            --set moonin-api.runtimeSecurity.signingSecret=fixture-seed \
+            --set moonin-api.runtimeSecurity.ociRepository=registry.fixture/policies \
+            --set moonin-api.runtimeSecurity.publicationTrustSecret=fixture-policy-trust \
+            --set moonin-ingestion-api.vulnerabilityCatalog.enabled=true \
+            --set moonin-ingestion-api.vulnerabilityCatalog.image=local/scanner:fixture \
+            --set moonin-ingestion-api.runtimeSecurityNotifications.enabled=true \
+            --set moonin-ingestion-api.runtimeSecurityNotifications.image=local/evaluator:fixture \
+            --set moonin-ingestion-api.runtimeSecurityNotifications.redisAddress=redis.fixture:6379 \
+            --set moonin-ingestion-api.runtimeSecurityNotifications.sender.enabled=true \
+            --set moonin-ingestion-api.runtimeSecurityNotifications.sender.image=local/sender:fixture \
+            --set moonin-ingestion-api.runtimeSecurityNotifications.sender.destinationsSecret=fixture-siem \
+            --set moonin-ingestion-api.runtimeSecurityNotifications.legacyClusters[0]=aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa \
+            --set moonin-ingestion-api.workers.image.reference=local/worker@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa > /tmp/moonin-security.yaml
+          rg -q 'kind: CronJob' /tmp/moonin-security.yaml
+          rg -q 'name: RUNTIME_SECURITY_SIGNING_SEED' /tmp/moonin-security.yaml
+          rg -q 'value: runtime-security' /tmp/moonin-security.yaml
+          rg -q 'RUNTIME_SECURITY_PUBLISHER_PUBLIC_KEYS' /tmp/moonin-security.yaml
+          rg -q 'RUNTIME_SECURITY_OTLP_DESTINATIONS_FILE' /tmp/moonin-security.yaml
+          rg -q 'RUNTIME_SECURITY_LEGACY_CLUSTERS' /tmp/moonin-security.yaml
+          rg -q 'local/worker@sha256:' /tmp/moonin-security.yaml

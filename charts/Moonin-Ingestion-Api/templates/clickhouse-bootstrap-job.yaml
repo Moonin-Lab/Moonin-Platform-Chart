@@ -20,7 +20,7 @@ spec:
       {{- end }}
       containers:
         - name: clickhouse-bootstrap
-          image: "{{ .Values.workers.image.repository }}:{{ .Values.workers.image.tag }}"
+          image: {{ include "moonin-ingestion-api.workerImage" . | quote }}
           imagePullPolicy: {{ .Values.workers.image.pullPolicy }}
           command: ["/ingestion-worker", "bootstrap-clickhouse"]
           env:

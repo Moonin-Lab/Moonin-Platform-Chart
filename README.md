@@ -77,3 +77,112 @@ Run the focused render and lint regression tests (Helm and Ruby required):
 ```sh
 ruby tests/ai_sync_render_test.rb
 ```
+
+### Catálogo de seguridad de runtime
+
+Aplique primero las migraciones de Runtime Security desde Moonin API o Moonin Installer.
+Moonin Installer deja el esquema del catálogo, los avisos del proveedor y los registros
+de publicación y las muestras de decisión en la versión 16.
+El archivo que se entrega a `moonin-installer --values` puede configurar los
+componentes opcionales y las referencias inmutables de las imágenes de la misma release.
+Los valores `image.reference` de API, Portal, Ingestion, Worker y Query aceptan
+referencias completas por digest. Los jobs de bootstrap comparten la misma
+referencia de imagen que Worker.
+
+El workflow `publish-runtime-candidate.yml` requiere commits revisados, el entorno
+protegido `runtime-security-release` y un token de lectura para los cuatro
+repositorios fuente en `MOONIN_RELEASE_SOURCE_TOKEN`. Publica las dos
+arquitecturas, comprueba el índice y firma por digest con la identidad OIDC
+del workflow. Los archivos de salida conservan la referencia y el commit.
+En `runtime-security-release` y `runtime-policy-publication`, designe revisores
+en GitHub y active la opción para impedir la autoaprobación. El workflow verifica
+estas reglas antes de publicar.
+El workflow del chart verifica la firma del digest OCI antes de actualizar su
+repositorio Helm.
+
+Para preparar la release de Platform, descargue los ocho artefactos `*-digest`
+del workflow de candidatos. Confirme que cada referencia apunta al índice de
+`linux/amd64` y `linux/arm64` y que su firma corresponde al workflow. En
+`values.yaml`, fije las cinco referencias `image.reference` (API, Portal,
+Ingestion, Worker y Query) y las tres referencias de catálogo, evaluador y
+sender. Mantenga los componentes opcionales deshabilitados por defecto.
+Incremente `version` en `Chart.yaml` y use el tag de las imágenes en `appVersion`.
+Genere y pruebe primero el archivo `.tgz`; Installer admite `--chart-archive`.
+Después de verificar las imágenes, publique un tag estable `vX.Y.Z` que coincida
+exactamente con `Chart.yaml`: Installer lo considera automáticamente al buscar
+la versión más reciente. Verifique también el resultado de la publicación OCI
+y del repositorio Helm.
+
+```yaml
+moonin-api:
+  runtimeSecurity:
+    signingSecret: runtime-policy-signing
+    signingKey: RUNTIME_SECURITY_SIGNING_SEED
+    ociRepository: ghcr.io/moonin-lab/moonin-runtime-policies
+    publicationTrustSecret: runtime-policy-trust
+moonin-ingestion-api:
+  vulnerabilityCatalog:
+    enabled: true
+    image: "<imagen-scanner>@sha256:<digest>"
+  runtimeSecurityNotifications:
+    enabled: true
+    image: "<imagen-evaluator>@sha256:<digest>"
+    redisAddress: "<redis-privado>:6379"
+    legacyClusters: []
+    sender:
+      enabled: true
+      image: "<imagen-sender>@sha256:<digest>"
+      destinationsSecret: runtime-siem
+```
+
+El job de catálogo requiere almacenamiento persistente para la base de Aqua y
+acceso HTTPS a GHCR, los registros autorizados, Canonical y los repositorios
+AL2023. El perfil opcional de
+EBS CSI se configura en el chart de agente con
+`Moonin-Node-Agent.runtimeSecurity.eksMetadataDigest` y el digest confirmado del
+contenedor. La evaluación de notificaciones requiere el esquema Alerting, Redis y
+JetStream. Las reglas se crean por organización y deben elegir el endpoint
+`/events/security` y sus canales.
+
+Para OTLP configure un canal `runtime_security_otlp` con
+`{"destination_id":"mi-siem"}`. En el Secret `runtime-siem`, la clave
+`destinations.json` contiene un mapa del ID a las propiedades
+`organization_id`, `url` HTTPS terminada en `/v1/logs` y `bearer_token`
+opcional. El sender compara la organización antes de entregar y conserva el estado
+de entrega en Alerting. Si la instalación ya tiene un sender que usa la misma
+base, actualícelo a esta versión o habilite esta instancia como su reemplazo.
+Los fallos transitorios OTLP se reintentan con backoff incluso después del límite
+de otros canales; los rechazos permanentes quedan registrados para revisión
+operativa. Supervise la antigüedad y el tamaño de las entregas fallidas.
+Los IDs de clúster en `legacyClusters` restauran la clasificación anterior en
+Query y en el evaluador. El cambio se revierte removiendo el ID y actualizando el
+mismo release.
+
+El workflow manual de políticas verifica una aprobación firmada exportada desde
+Moonin API antes de publicar por OCI. Requiere el entorno protegido
+`runtime-policy-publication`, la clave pública de aprobación y el repositorio
+privado de políticas configurados como variables de entorno de GitHub Actions.
+La firma OCI usa la identidad OIDC del workflow. Después de verificarla, CI firma
+el comprobante con el secreto Ed25519 en PEM `MOONIN_POLICY_RECEIPT_SIGNING_KEY`.
+El Secret de Kubernetes `runtime-policy-trust` contiene la parte pública Ed25519
+de 32 bytes codificada en base64 en `RUNTIME_SECURITY_PUBLISHER_PUBLIC_KEYS`.
+Para rotar claves, se permiten varias claves separadas por coma. Use
+`RUNTIME_SECURITY_APPROVAL_PUBLIC_KEYS` en el mismo Secret para conservar
+revisiones de una clave de aprobación anterior durante la rotación, si procede.
+Importe en Portal el comprobante JSON del workflow para registrar la referencia
+OCI inmutable antes de activar. El digest del documento sigue vinculado a la
+autorización firmada que reciben los clientes con el contrato inline.
+
+La configuración predeterminada procesa registros públicos. Para habilitar un
+registro privado en una instalación acotada a una organización, indique
+`vulnerabilityCatalog.organizationID`, `vulnerabilityCatalog.registrySecret`
+y la lista `vulnerabilityCatalog.registries`. El Secret contiene
+`.dockerconfigjson` con las credenciales de lectura. El escáner acota la consulta
+de inventario al ID configurado y pasa al subproceso únicamente su configuración
+de registro. Cada instalación con caché propia conserva su copia verificada de la
+misma base global.
+
+Revocar una política retira la autorización de su scope mediante una asignación
+firmada en modo observación. Los acuses se evalúan dentro de su sesión y su
+ventana de frescura. Las asociaciones a CVE documentan una evaluación, sombra o
+un canario de laboratorio con el alcance de la revisión y del inventario vigente.

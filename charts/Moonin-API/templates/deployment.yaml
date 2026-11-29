@@ -34,7 +34,7 @@ spec:
         - name: {{ .Chart.Name }}
           securityContext:
             {{- toYaml .Values.securityContext | nindent 12 }}
-          image: "{{ .Values.image.repository }}:{{ .Values.image.tag | default .Chart.AppVersion }}"
+          image: {{ .Values.image.reference | default (printf "%s:%s" .Values.image.repository (.Values.image.tag | default .Chart.AppVersion)) | quote }}
           imagePullPolicy: {{ .Values.image.pullPolicy }}
           ports:
             - name: backend
@@ -54,6 +54,29 @@ spec:
                 secretKeyRef:
                   name: {{ required "moonin-api.license.existingSecret is required" .Values.license.existingSecret | quote }}
                   key: {{ required "moonin-api.license.key is required" .Values.license.key | quote }}
+            {{- $security := .Values.runtimeSecurity | default dict }}
+            {{- with $security.signingSecret }}
+            - name: RUNTIME_SECURITY_SIGNING_SEED
+              valueFrom:
+                secretKeyRef:
+                  name: {{ . | quote }}
+                  key: {{ default "RUNTIME_SECURITY_SIGNING_SEED" $security.signingKey | quote }}
+            {{- end }}
+            {{- with $security.ociRepository }}
+            - name: RUNTIME_SECURITY_OCI_REPOSITORY
+              value: {{ . | quote }}
+            - name: RUNTIME_SECURITY_PUBLISHER_PUBLIC_KEYS
+              valueFrom:
+                secretKeyRef:
+                  name: {{ required "moonin-api.runtimeSecurity.publicationTrustSecret is required with ociRepository" $security.publicationTrustSecret | quote }}
+                  key: {{ default "RUNTIME_SECURITY_PUBLISHER_PUBLIC_KEYS" $security.publisherPublicKeysKey | quote }}
+            - name: RUNTIME_SECURITY_APPROVAL_PUBLIC_KEYS
+              valueFrom:
+                secretKeyRef:
+                  name: {{ $security.publicationTrustSecret | quote }}
+                  key: {{ default "RUNTIME_SECURITY_APPROVAL_PUBLIC_KEYS" $security.approvalPublicKeysKey | quote }}
+                  optional: true
+            {{- end }}
             - name: MOONIN_API_INTERNAL_TOKEN
               valueFrom:
                 secretKeyRef:

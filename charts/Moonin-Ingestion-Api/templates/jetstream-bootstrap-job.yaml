@@ -52,7 +52,7 @@ spec:
       {{- end }}
       containers:
         - name: jetstream-bootstrap
-          image: "{{ .Values.workers.image.repository }}:{{ .Values.workers.image.tag }}"
+          image: {{ include "moonin-ingestion-api.workerImage" . | quote }}
           imagePullPolicy: {{ .Values.workers.image.pullPolicy }}
           {{- with .Values.securityContext }}
           securityContext:

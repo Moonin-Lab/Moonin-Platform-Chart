@@ -1,0 +1,91 @@
+name: Publish approved Runtime Security policy
+
+on:
+  workflow_dispatch:
+    inputs:
+      approval_path:
+        description: Path to the Moonin API signed approval under policy-artifacts/
+        required: true
+        type: string
+
+permissions:
+  actions: read
+  contents: read
+  packages: write
+  id-token: write
+
+jobs:
+  publish:
+    if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    runs-on: ubuntu-latest
+    environment: runtime-policy-publication
+    concurrency:
+      group: runtime-security-policy-publication
+      cancel-in-progress: false
+    steps:
+      - name: Require independent GitHub approval
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "/repos/$GITHUB_REPOSITORY/environments/runtime-policy-publication" |
+            jq -e 'any(.protection_rules[]; .type == "required_reviewers" and .prevent_self_review and (.reviewers | length > 0))' >/dev/null
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: oras-project/setup-oras@v1
+        with:
+          version: 1.2.3
+      - uses: sigstore/cosign-installer@v4
+      - name: Verify human approval and publish the immutable digest
+        env:
+          APPROVAL_PATH: ${{ inputs.approval_path }}
+          APPROVAL_PUBLIC_KEY: ${{ vars.MOONIN_POLICY_APPROVAL_PUBLIC_KEY }}
+          POLICY_REPOSITORY: ${{ vars.MOONIN_POLICY_OCI_REPOSITORY }}
+          REGISTRY_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RECEIPT_SIGNING_KEY: ${{ secrets.MOONIN_POLICY_RECEIPT_SIGNING_KEY }}
+        run: |
+          set -euo pipefail
+          [[ "$APPROVAL_PATH" =~ ^policy-artifacts/[a-zA-Z0-9_-]+\.json$ && -f "$APPROVAL_PATH" && ! -L "$APPROVAL_PATH" ]]
+          [[ "$POLICY_REPOSITORY" == ghcr.io/"${GITHUB_REPOSITORY_OWNER,,}"/moonin-runtime-policies ]]
+          [[ -n "$APPROVAL_PUBLIC_KEY" && -n "$RECEIPT_SIGNING_KEY" ]]
+          work_dir="$(mktemp -d)"
+          printf '%s\n' "$APPROVAL_PUBLIC_KEY" > "$work_dir/verify.pem"
+          tag="$(python3 scripts/verify-policy-artifact.py "$APPROVAL_PATH" "$work_dir/verify.pem")"
+          cp "$APPROVAL_PATH" "$work_dir/approval.json"
+          printf '%s' "$REGISTRY_TOKEN" | oras login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+          cd "$work_dir"
+          if digest="$(oras resolve "$POLICY_REPOSITORY:$tag" 2>/dev/null)"; then
+            expected="sha256:$(sha256sum approval.json | cut -d ' ' -f 1)"
+            actual="$(oras manifest fetch "$POLICY_REPOSITORY@$digest" | jq -er 'select(.layers | length == 1) | .layers[0].digest')"
+            [[ "$actual" == "$expected" ]] || { echo "The approved revision already contains different bytes"; exit 1; }
+          else
+            oras push --artifact-type application/vnd.moonin.runtime.policy.v1+json \
+              "$POLICY_REPOSITORY:$tag" approval.json:application/vnd.moonin.runtime.policy.approval.v1+json
+            digest="$(oras resolve "$POLICY_REPOSITORY:$tag")"
+          fi
+          [[ "$digest" =~ ^sha256:[0-9a-f]{64}$ ]]
+          reference="$POLICY_REPOSITORY@$digest"
+          verify() {
+            cosign verify --certificate-identity "https://github.com/$GITHUB_WORKFLOW_REF" \
+              --certificate-oidc-issuer https://token.actions.githubusercontent.com "$reference"
+          }
+          if ! verify >/dev/null 2>&1; then
+            cosign sign --yes "$reference"
+          fi
+          verify
+          umask 077
+          key_file="$work_dir/receipt-key.pem"
+          printf '%s\n' "$RECEIPT_SIGNING_KEY" > "$key_file"
+          trap 'rm -f "$key_file"' EXIT
+          unset RECEIPT_SIGNING_KEY
+          oras manifest fetch --output "$work_dir/manifest.json" "$reference"
+          python3 "$GITHUB_WORKSPACE/scripts/record-policy-publication.py" "$reference" \
+            "$work_dir/manifest.json" "$work_dir/approval.json" "$key_file" \
+            "$RUNNER_TEMP/moonin-policy-receipt.json"
+          printf 'Verified policy artifact named `%s`\n' "$reference" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: moonin-policy-publication
+          path: ${{ runner.temp }}/moonin-policy-receipt.json
+          if-no-files-found: error

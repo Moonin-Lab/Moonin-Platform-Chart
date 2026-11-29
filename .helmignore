@@ -5,6 +5,9 @@
 # Common VCS dirs
 .git/
 .gitignore
+.github/
+dist/
+values-local.yaml
 .bzr/
 .bzrignore
 .hg/

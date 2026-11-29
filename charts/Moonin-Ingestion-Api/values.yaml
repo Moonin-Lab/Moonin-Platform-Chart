@@ -276,3 +276,46 @@ ingress:
 nodeSelector: {}
 tolerations: []
 affinity: {}
+
+vulnerabilityCatalog:
+  enabled: false
+  schedule: "*/15 * * * *"
+  image: ""
+  registries: docker.io,ghcr.io,public.ecr.aws,registry.k8s.io,quay.io
+  organizationID: ""
+  registrySecret: ""
+  cache:
+    existingClaim: ""
+    storageClassName: ""
+    size: 8Gi
+  resources:
+    requests:
+      cpu: 250m
+      memory: 512Mi
+    limits:
+      cpu: "1"
+      memory: 2Gi
+
+runtimeSecurityNotifications:
+  enabled: false
+  legacyClusters: []
+  image: ""
+  redisAddress: ""
+  resources:
+    requests:
+      cpu: 50m
+      memory: 64Mi
+    limits:
+      cpu: 500m
+      memory: 256Mi
+  sender:
+    enabled: false
+    image: ""
+    destinationsSecret: ""
+    resources:
+      requests:
+        cpu: 50m
+        memory: 64Mi
+      limits:
+        cpu: 500m
+        memory: 256Mi

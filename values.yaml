@@ -11,6 +11,13 @@ moonin-chatbot-api:
   nodeSelector: {}
 
 moonin-api:
+  runtimeSecurity:
+    signingSecret: ""
+    signingKey: RUNTIME_SECURITY_SIGNING_SEED
+    ociRepository: ""
+    publicationTrustSecret: ""
+    publisherPublicKeysKey: RUNTIME_SECURITY_PUBLISHER_PUBLIC_KEYS
+    approvalPublicKeysKey: RUNTIME_SECURITY_APPROVAL_PUBLIC_KEYS
   replicaCount: 1
   image:
     repository: ghcr.io/moonin-lab/moonin-platform/moonin-api

@@ -62,7 +62,7 @@ spec:
               topologyKey: kubernetes.io/hostname
       containers:
         - name: ingestion-worker
-          image: "{{ $root.Values.workers.image.repository }}:{{ $root.Values.workers.image.tag }}"
+          image: {{ include "moonin-ingestion-api.workerImage" $root | quote }}
           imagePullPolicy: {{ $root.Values.workers.image.pullPolicy }}
           {{- with $root.Values.securityContext }}
           securityContext:

@@ -1,0 +1,134 @@
+name: Publish signed Runtime Security candidate images
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Candidate image tag in YYYYMMDD-runtime-security-rcN format
+        required: true
+        type: string
+      api_commit:
+        description: Reviewed Moonin API commit SHA
+        required: true
+        type: string
+      ingestion_commit:
+        description: Reviewed Ingestion commit SHA
+        required: true
+        type: string
+      portal_commit:
+        description: Reviewed Portal commit SHA
+        required: true
+        type: string
+      alerting_commit:
+        description: Reviewed Alerting commit SHA
+        required: true
+        type: string
+
+permissions:
+  actions: read
+  contents: read
+  packages: write
+  id-token: write
+
+concurrency:
+  group: runtime-security-candidates
+  cancel-in-progress: false
+
+jobs:
+  images:
+    if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    runs-on: ubuntu-latest
+    environment: runtime-security-release
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        include:
+          - { image: moonin-api, repository: Moonin-Lab/Moonin-API, input: api_commit, context: ".", dockerfile: Dockerfile }
+          - { image: moonin-portal-ui, repository: Moonin-Lab/Moonin-Portal-UI, input: portal_commit, context: ".", dockerfile: Dockerfile }
+          - { image: moonin-ingestion-api, repository: Arguz-Labs/Arguz-Ingestion-Api, input: ingestion_commit, context: ".", dockerfile: Dockerfile }
+          - { image: moonin-ingestion-worker, repository: Arguz-Labs/Arguz-Ingestion-Api, input: ingestion_commit, context: ingestion-worker, dockerfile: Dockerfile }
+          - { image: moonin-ingestion-query-api, repository: Arguz-Labs/Arguz-Ingestion-Api, input: ingestion_commit, context: ingestion-query-api, dockerfile: Dockerfile }
+          - { image: moonin-vulnerability-catalog, repository: Arguz-Labs/Arguz-Ingestion-Api, input: ingestion_commit, context: ingestion-worker, dockerfile: Dockerfile.vulnerability-catalog }
+          - { image: moonin-alerting-evaluator, repository: Arguz-Labs/Moonin-Alerting, input: alerting_commit, context: telemetry-evaluator, dockerfile: Dockerfile }
+          - { image: moonin-alerting-sender, repository: Arguz-Labs/Moonin-Alerting, input: alerting_commit, context: sender, dockerfile: Dockerfile }
+    steps:
+      - name: Require independent GitHub approval
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "/repos/$GITHUB_REPOSITORY/environments/runtime-security-release" |
+            jq -e 'any(.protection_rules[]; .type == "required_reviewers" and .prevent_self_review and (.reviewers | length > 0))' >/dev/null
+      - name: Require immutable source commits and a candidate tag
+        id: source
+        env:
+          COMMIT: ${{ inputs[matrix.input] }}
+          TAG: ${{ inputs.tag }}
+          IMAGE: ${{ matrix.image }}
+        run: |
+          set -euo pipefail
+          [[ "$COMMIT" =~ ^[0-9a-f]{40}$ && "$TAG" =~ ^[0-9]{8}-runtime-security-rc[1-9][0-9]*$ ]]
+          echo "image=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/moonin-platform/$IMAGE" >> "$GITHUB_OUTPUT"
+      - name: Check release source credentials
+        env:
+          SOURCE_TOKEN: ${{ secrets.MOONIN_RELEASE_SOURCE_TOKEN }}
+        run: |
+          if [[ -z "$SOURCE_TOKEN" ]]; then
+            echo '::error::Configure MOONIN_RELEASE_SOURCE_TOKEN with read access to all four source repositories.'
+            exit 1
+          fi
+      - uses: actions/checkout@v4
+        with:
+          repository: ${{ matrix.repository }}
+          ref: ${{ inputs[matrix.input] }}
+          token: ${{ secrets.MOONIN_RELEASE_SOURCE_TOKEN }}
+          persist-credentials: false
+      - name: Verify checked-out commit
+        env:
+          COMMIT: ${{ inputs[matrix.input] }}
+        run: test "$(git rev-parse HEAD)" = "$COMMIT"
+      - uses: docker/setup-qemu-action@v3
+        with:
+          platforms: arm64
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/build-push-action@v6
+        id: build
+        with:
+          context: ${{ matrix.context }}
+          file: ${{ matrix.context }}/${{ matrix.dockerfile }}
+          platforms: linux/amd64,linux/arm64
+          tags: ${{ steps.source.outputs.image }}:${{ inputs.tag }}
+          push: true
+          provenance: mode=max
+      - uses: sigstore/cosign-installer@v4
+      - name: Verify platform manifests and sign the published digest
+        env:
+          IMAGE: ${{ steps.source.outputs.image }}
+          DIGEST: ${{ steps.build.outputs.digest }}
+          TAG: ${{ inputs.tag }}
+          COMPONENT: ${{ matrix.image }}
+          SOURCE_REPOSITORY: ${{ matrix.repository }}
+          COMMIT: ${{ inputs[matrix.input] }}
+        run: |
+          set -euo pipefail
+          [[ "$DIGEST" =~ ^sha256:[0-9a-f]{64}$ ]]
+          image="$IMAGE@$DIGEST"
+          docker buildx imagetools inspect --raw "$image" | jq -e '
+            [.manifests[] | select(.platform.os=="linux") | .platform.architecture] | sort | .==["amd64","arm64"]
+          '
+          cosign sign --yes "$image"
+          cosign verify --certificate-identity "https://github.com/$GITHUB_WORKFLOW_REF" \
+            --certificate-oidc-issuer https://token.actions.githubusercontent.com "$image" > /dev/null
+          jq -n --arg image "$image" --arg commit "$COMMIT" --arg tag "$TAG" --arg source "$SOURCE_REPOSITORY" \
+            '{reference:$image,source_commit:$commit,source_repository:$source,tag:$tag}' > "$RUNNER_TEMP/$COMPONENT.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.image }}-digest
+          path: ${{ runner.temp }}/${{ matrix.image }}.json
+          if-no-files-found: error

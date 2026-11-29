@@ -88,3 +88,6 @@ app.kubernetes.io/managed-by: {{ .Release.Service }}
 {{- define "moonin-ingestion-api.queryRedisFullname" -}}
 {{- printf "%s-redis" (include "moonin-ingestion-api.queryFullname" .) | trunc 63 | trimSuffix "-" -}}
 {{- end }}
+{{- define "moonin-ingestion-api.workerImage" -}}
+{{- .Values.workers.image.reference | default (printf "%s:%s" .Values.workers.image.repository .Values.workers.image.tag) -}}
+{{- end -}}

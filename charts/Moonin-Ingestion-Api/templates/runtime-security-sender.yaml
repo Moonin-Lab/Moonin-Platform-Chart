@@ -1,0 +1,66 @@
+{{- $cfg := .Values.runtimeSecurityNotifications.sender }}
+{{- if $cfg.enabled }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ printf "%s-alert-sender" (include "moonin-ingestion-api.fullname" . | trunc 48 | trimSuffix "-") }}
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/instance: {{ .Release.Name }}
+      app.kubernetes.io/component: runtime-security-sender
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/instance: {{ .Release.Name }}
+        app.kubernetes.io/component: runtime-security-sender
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        fsGroup: 65532
+        seccompProfile:
+          type: RuntimeDefault
+      {{- with .Values.imagePullSecrets }}
+      imagePullSecrets: {{ toYaml . | nindent 8 }}
+      {{- end }}
+      containers:
+        - name: sender
+          image: {{ required "runtimeSecurityNotifications.sender.image is required" $cfg.image | quote }}
+          imagePullPolicy: IfNotPresent
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+          ports:
+            - name: health
+              containerPort: 8084
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: health
+          resources: {{ toYaml $cfg.resources | nindent 12 }}
+          env:
+            - name: DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.databaseSecret.name }}
+                  key: {{ .Values.databaseSecret.key }}
+            - name: RUNTIME_SECURITY_OTLP_DESTINATIONS_FILE
+              value: /delivery-config/destinations.json
+          volumeMounts:
+            - name: delivery-config
+              mountPath: /delivery-config
+              readOnly: true
+      volumes:
+        - name: delivery-config
+          secret:
+            secretName: {{ required "runtimeSecurityNotifications.sender.destinationsSecret is required" $cfg.destinationsSecret | quote }}
+            defaultMode: 0440
+            items:
+              - key: destinations.json
+                path: destinations.json
+{{- end }}

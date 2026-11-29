@@ -28,7 +28,7 @@ spec:
       {{- end }}
       containers:
         - name: arguz-ingestion-query-api
-          image: "{{ .Values.queryApi.image.repository }}:{{ .Values.queryApi.image.tag }}"
+          image: {{ .Values.queryApi.image.reference | default (printf "%s:%s" .Values.queryApi.image.repository .Values.queryApi.image.tag) | quote }}
           imagePullPolicy: {{ .Values.queryApi.image.pullPolicy }}
           {{- with .Values.securityContext }}
           securityContext:
@@ -58,6 +58,8 @@ spec:
                   key: internal-token
             - name: QUERY_API_INTERNAL_TOKEN_HEADER
               value: {{ .Values.queryApi.env.internalTokenHeader | quote }}
+            - name: RUNTIME_SECURITY_LEGACY_CLUSTERS
+              value: {{ join "," .Values.runtimeSecurityNotifications.legacyClusters | quote }}
             - name: DATABASE_URL
               valueFrom:
                 secretKeyRef:
