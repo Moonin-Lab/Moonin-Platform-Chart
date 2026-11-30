@@ -22,7 +22,8 @@ moonin-api:
   image:
     repository: ghcr.io/moonin-lab/moonin-platform/moonin-api
     pullPolicy: IfNotPresent
-    tag: "20261108-runtime-security-cluster-switch-1"
+    tag: "runtime-security-0.1.48"
+    reference: ghcr.io/moonin-lab/moonin-platform/moonin-api@sha256:2dd283caa0961da8d20bd12131f225f6a2df3fa372203e5190cc8d244967138b
 
   # Moonin API validates this signed license before starting. Kubernetes Secrets
   # are namespace-scoped: create this Secret in the namespace where this Helm
@@ -184,7 +185,8 @@ moonin-portal-ui:
   image:
     repository: ghcr.io/moonin-lab/moonin-platform/moonin-portal-ui
     pullPolicy: IfNotPresent
-    tag: "20261128-portal-service-data-1"
+    tag: "runtime-security-0.1.48"
+    reference: ghcr.io/moonin-lab/moonin-platform/moonin-portal-ui@sha256:800e591f53cf29b17ac7c7d0e1076fd057f51be762b957e85bc376d606559e12
 
   # Server-side Portal authentication configuration. Create it with:
   # moonin-installer platform install
@@ -556,7 +558,16 @@ moonin-ingestion-api:
   image:
     repository: ghcr.io/moonin-lab/moonin-platform/moonin-ingestion-api
     pullPolicy: IfNotPresent
-    tag: "20261108-runtime-security-cluster-switch-1"
+    tag: "runtime-security-0.1.48"
+    reference: ghcr.io/moonin-lab/moonin-platform/moonin-ingestion-api@sha256:073a8f163a454abbb84d8a7660a1a06931934ec589b667799dcc7b3ad2c8fb3b
+
+  vulnerabilityCatalog:
+    image: ghcr.io/moonin-lab/moonin-platform/moonin-vulnerability-catalog@sha256:a940b1521312f9a9c9bd99e7b9f5bb6e42569551c328cd36c186dac5f7d4d6d0
+
+  runtimeSecurityNotifications:
+    image: ghcr.io/moonin-lab/moonin-platform/moonin-alerting-evaluator@sha256:679ddb3c8fd855a48816d2d78e179a50a3dd93d4649d9a842a2ee1e31a87f774
+    sender:
+      image: ghcr.io/moonin-lab/moonin-platform/moonin-alerting-sender@sha256:38726e419de99a317e0dfee2dde6124f2259921a8bbfee2ca16b7e1caec526ef
 
   api:
     enabled: true
@@ -599,7 +610,8 @@ moonin-ingestion-api:
       pullPolicy: IfNotPresent
       # This image bootstraps through ClickHouse's built-in default database,
       # so first deployment can create the Moonin analytics database safely.
-      tag: "20261114-security-host-pid-1"
+      tag: "runtime-security-0.1.48"
+      reference: ghcr.io/moonin-lab/moonin-platform/moonin-ingestion-worker@sha256:351c49d93f056e24f617f5308b71b2384e0c4bdaf8f1e6476a8964ee90d1bd94
 
   clickhouse:
     # Create this Secret before deployment. It contains CLICKHOUSE_DSN.
@@ -630,7 +642,8 @@ moonin-ingestion-api:
     image:
       repository: ghcr.io/moonin-lab/moonin-platform/moonin-ingestion-query-api
       pullPolicy: IfNotPresent
-      tag: "20261114-multiarch-1"
+      tag: "runtime-security-0.1.48"
+      reference: ghcr.io/moonin-lab/moonin-platform/moonin-ingestion-query-api@sha256:41ac3c644a99efd7acb7c9eaa21b27bc412032d5c100c26c717bf7e900653c94
 
   jetstreamBootstrap:
     enabled: true

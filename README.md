@@ -2,7 +2,7 @@
 
 > A Helm chart for deploying Moonin Platform on Kubernetes.
 
-Chart version: 0.1.47
+Chart version: 0.1.48
 
 ## Prerequisites
 
@@ -16,7 +16,7 @@ Chart version: 0.1.47
 ## Install from GHCR
 
 ```sh
-helm upgrade --install moonin-platform oci://ghcr.io/moonin-lab/moonin-platform --version 0.1.47 --namespace arguz --create-namespace
+helm upgrade --install moonin-platform oci://ghcr.io/moonin-lab/moonin-platform --version 0.1.48 --namespace arguz --create-namespace
 ```
 
 ## Install from GitHub Pages
@@ -33,7 +33,7 @@ The chart's defaults are in [`values.yaml`](values.yaml). Provide environment-
 specific overrides in a separate values file:
 
 ```sh
-helm upgrade --install moonin-platform oci://ghcr.io/moonin-lab/moonin-platform --version 0.1.47 --namespace arguz --create-namespace --values production-values.yaml
+helm upgrade --install moonin-platform oci://ghcr.io/moonin-lab/moonin-platform --version 0.1.48 --namespace arguz --create-namespace --values production-values.yaml
 ```
 
 The publishing workflow updates the chart version and the OCI install commands
@@ -89,6 +89,13 @@ Los valores `image.reference` de API, Portal, Ingestion, Worker y Query aceptan
 referencias completas por digest. Los jobs de bootstrap comparten la misma
 referencia de imagen que Worker.
 
+En `0.1.48` los ocho índices multiarch se publicaron desde local y quedaron
+fijados por digest. Esta publicación de imágenes no incluye firma OIDC.
+Catálogo, evaluador y sender son opcionales y sus imágenes requieren acceso
+de lectura a GHCR: configure `moonin-ingestion-api.imagePullSecrets` al
+habilitarlos. Para cambiar una imagen fijada, sobrescriba `image.reference`
+o vacíelo explícitamente antes de usar `image.repository` y `image.tag`.
+
 El workflow `publish-runtime-candidate.yml` requiere commits revisados, el entorno
 protegido `runtime-security-release` y un token de lectura para los cuatro
 repositorios fuente en `MOONIN_RELEASE_SOURCE_TOKEN`. Publica las dos
@@ -123,15 +130,12 @@ moonin-api:
 moonin-ingestion-api:
   vulnerabilityCatalog:
     enabled: true
-    image: "<imagen-scanner>@sha256:<digest>"
   runtimeSecurityNotifications:
     enabled: true
-    image: "<imagen-evaluator>@sha256:<digest>"
     redisAddress: "<redis-privado>:6379"
     legacyClusters: []
     sender:
       enabled: true
-      image: "<imagen-sender>@sha256:<digest>"
       destinationsSecret: runtime-siem
 ```
 
