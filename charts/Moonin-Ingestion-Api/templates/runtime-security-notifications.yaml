@@ -1,5 +1,9 @@
 {{- if .Values.runtimeSecurityNotifications.enabled }}
 {{- $cfg := .Values.runtimeSecurityNotifications }}
+{{- $redisAddress := $cfg.redisAddress }}
+{{- if and (not $redisAddress) .Values.queryApi.enabled .Values.queryApi.redis.enabled }}
+{{- $redisAddress = printf "%s:%v" (include "moonin-ingestion-api.queryRedisFullname" .) .Values.queryApi.redis.port }}
+{{- end }}
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -47,7 +51,7 @@ spec:
             - name: JETSTREAM_STREAM_NAME
               value: {{ default "INGESTION" .Values.workers.jetstream.streamName | quote }}
             - name: REDIS_ADDR
-              value: {{ required "runtimeSecurityNotifications.redisAddress is required" $cfg.redisAddress | quote }}
+              value: {{ required "runtimeSecurityNotifications.redisAddress is required when the chart's Query Redis is disabled" $redisAddress | quote }}
             - name: RUNTIME_SECURITY_LEGACY_CLUSTERS
               value: {{ join "," $cfg.legacyClusters | quote }}
             - name: DATABASE_URL

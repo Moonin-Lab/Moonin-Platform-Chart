@@ -2,7 +2,7 @@
 
 > A Helm chart for deploying Moonin Platform on Kubernetes.
 
-Chart version: 0.1.48
+Chart version: 0.1.49
 
 ## Prerequisites
 
@@ -16,7 +16,7 @@ Chart version: 0.1.48
 ## Install from GHCR
 
 ```sh
-helm upgrade --install moonin-platform oci://ghcr.io/moonin-lab/moonin-platform --version 0.1.48 --namespace arguz --create-namespace
+helm upgrade --install moonin-platform oci://ghcr.io/moonin-lab/moonin-platform --version 0.1.49 --namespace arguz --create-namespace
 ```
 
 ## Install from GitHub Pages
@@ -33,7 +33,7 @@ The chart's defaults are in [`values.yaml`](values.yaml). Provide environment-
 specific overrides in a separate values file:
 
 ```sh
-helm upgrade --install moonin-platform oci://ghcr.io/moonin-lab/moonin-platform --version 0.1.48 --namespace arguz --create-namespace --values production-values.yaml
+helm upgrade --install moonin-platform oci://ghcr.io/moonin-lab/moonin-platform --version 0.1.49 --namespace arguz --create-namespace --values production-values.yaml
 ```
 
 The publishing workflow updates the chart version and the OCI install commands
@@ -91,9 +91,13 @@ referencia de imagen que Worker.
 
 En `0.1.48` los ocho índices multiarch se publicaron desde local y quedaron
 fijados por digest. Esta publicación de imágenes no incluye firma OIDC.
-Catálogo, evaluador y sender son opcionales y sus imágenes requieren acceso
-de lectura a GHCR: configure `moonin-ingestion-api.imagePullSecrets` al
-habilitarlos. Para cambiar una imagen fijada, sobrescriba `image.reference`
+Desde `0.1.49` el chart de Platform habilita el catálogo, el evaluador y el
+sender por defecto. Las tres imágenes se pueden descargar de GHCR sin
+credenciales. El evaluador usa el Redis de Query incluido en el chart salvo
+que se configure `runtimeSecurityNotifications.redisAddress`. El sender se
+crea con cero réplicas hasta configurar `sender.destinationsSecret` con un
+Secret existente en el namespace del release. Para cambiar una imagen fijada,
+sobrescriba `image.reference`
 o vacíelo explícitamente antes de usar `image.repository` y `image.tag`.
 
 El workflow `publish-runtime-candidate.yml` requiere commits revisados, el entorno
@@ -112,7 +116,7 @@ del workflow de candidatos. Confirme que cada referencia apunta al índice de
 `linux/amd64` y `linux/arm64` y que su firma corresponde al workflow. En
 `values.yaml`, fije las cinco referencias `image.reference` (API, Portal,
 Ingestion, Worker y Query) y las tres referencias de catálogo, evaluador y
-sender. Mantenga los componentes opcionales deshabilitados por defecto.
+sender.
 Incremente `version` en `Chart.yaml` y use el tag de las imágenes en `appVersion`.
 Genere y pruebe primero el archivo `.tgz`; Installer admite `--chart-archive`.
 Después de verificar las imágenes, publique un tag estable `vX.Y.Z` que coincida
@@ -132,7 +136,6 @@ moonin-ingestion-api:
     enabled: true
   runtimeSecurityNotifications:
     enabled: true
-    redisAddress: "<redis-privado>:6379"
     legacyClusters: []
     sender:
       enabled: true
@@ -144,8 +147,10 @@ acceso HTTPS a GHCR, los registros autorizados, Canonical y los repositorios
 AL2023. El perfil opcional de
 EBS CSI se configura en el chart de agente con
 `Moonin-Node-Agent.runtimeSecurity.eksMetadataDigest` y el digest confirmado del
-contenedor. La evaluación de notificaciones requiere el esquema Alerting, Redis y
-JetStream. Las reglas se crean por organización y deben elegir el endpoint
+contenedor. La evaluación de notificaciones requiere Redis, JetStream y las
+migraciones `001`–`003` de `Moonin-Alerting` aplicadas a la base de `db-secret`.
+Estas migraciones son adicionales a la versión 16 de Moonin Installer. Las reglas
+se crean por organización y deben elegir el endpoint
 `/events/security` y sus canales.
 
 Para OTLP configure un canal `runtime_security_otlp` con
@@ -154,7 +159,7 @@ Para OTLP configure un canal `runtime_security_otlp` con
 `organization_id`, `url` HTTPS terminada en `/v1/logs` y `bearer_token`
 opcional. El sender compara la organización antes de entregar y conserva el estado
 de entrega en Alerting. Si la instalación ya tiene un sender que usa la misma
-base, actualícelo a esta versión o habilite esta instancia como su reemplazo.
+base, actualícelo a esta versión o configure esta instancia como su reemplazo.
 Los fallos transitorios OTLP se reintentan con backoff incluso después del límite
 de otros canales; los rechazos permanentes quedan registrados para revisión
 operativa. Supervise la antigüedad y el tamaño de las entregas fallidas.

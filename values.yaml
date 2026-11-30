@@ -562,11 +562,14 @@ moonin-ingestion-api:
     reference: ghcr.io/moonin-lab/moonin-platform/moonin-ingestion-api@sha256:073a8f163a454abbb84d8a7660a1a06931934ec589b667799dcc7b3ad2c8fb3b
 
   vulnerabilityCatalog:
+    enabled: true
     image: ghcr.io/moonin-lab/moonin-platform/moonin-vulnerability-catalog@sha256:a940b1521312f9a9c9bd99e7b9f5bb6e42569551c328cd36c186dac5f7d4d6d0
 
   runtimeSecurityNotifications:
+    enabled: true
     image: ghcr.io/moonin-lab/moonin-platform/moonin-alerting-evaluator@sha256:679ddb3c8fd855a48816d2d78e179a50a3dd93d4649d9a842a2ee1e31a87f774
     sender:
+      enabled: true
       image: ghcr.io/moonin-lab/moonin-platform/moonin-alerting-sender@sha256:38726e419de99a317e0dfee2dde6124f2259921a8bbfee2ca16b7e1caec526ef
 
   api:

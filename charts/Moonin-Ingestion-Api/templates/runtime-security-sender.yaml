@@ -1,11 +1,12 @@
 {{- $cfg := .Values.runtimeSecurityNotifications.sender }}
 {{- if $cfg.enabled }}
+{{- $destinationsSecret := trim $cfg.destinationsSecret }}
 apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: {{ printf "%s-alert-sender" (include "moonin-ingestion-api.fullname" . | trunc 48 | trimSuffix "-") }}
 spec:
-  replicas: 1
+  replicas: {{ ternary 1 0 (ne $destinationsSecret "") }}
   selector:
     matchLabels:
       app.kubernetes.io/instance: {{ .Release.Name }}
@@ -49,6 +50,7 @@ spec:
                 secretKeyRef:
                   name: {{ .Values.databaseSecret.name }}
                   key: {{ .Values.databaseSecret.key }}
+          {{- if $destinationsSecret }}
             - name: RUNTIME_SECURITY_OTLP_DESTINATIONS_FILE
               value: /delivery-config/destinations.json
           volumeMounts:
@@ -58,9 +60,10 @@ spec:
       volumes:
         - name: delivery-config
           secret:
-            secretName: {{ required "runtimeSecurityNotifications.sender.destinationsSecret is required" $cfg.destinationsSecret | quote }}
+            secretName: {{ $destinationsSecret | quote }}
             defaultMode: 0440
             items:
               - key: destinations.json
                 path: destinations.json
+          {{- end }}
 {{- end }}
