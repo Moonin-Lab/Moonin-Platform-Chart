@@ -36,7 +36,7 @@ jobs:
       - uses: oras-project/setup-oras@v1
         with:
           version: 1.2.3
-      - uses: sigstore/cosign-installer@v4
+      - uses: sigstore/cosign-installer@v4.1.4
       - name: Verify human approval and publish the immutable digest
         env:
           APPROVAL_PATH: ${{ inputs.approval_path }}

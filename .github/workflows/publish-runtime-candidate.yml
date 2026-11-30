@@ -106,7 +106,7 @@ jobs:
           tags: ${{ steps.source.outputs.image }}:${{ inputs.tag }}
           push: true
           provenance: mode=max
-      - uses: sigstore/cosign-installer@v4
+      - uses: sigstore/cosign-installer@v4.1.4
       - name: Verify platform manifests and sign the published digest
         env:
           IMAGE: ${{ steps.source.outputs.image }}
