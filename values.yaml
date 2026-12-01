@@ -185,8 +185,8 @@ moonin-portal-ui:
   image:
     repository: ghcr.io/moonin-lab/moonin-platform/moonin-portal-ui
     pullPolicy: IfNotPresent
-    tag: "runtime-security-0.1.48"
-    reference: ghcr.io/moonin-lab/moonin-platform/moonin-portal-ui@sha256:800e591f53cf29b17ac7c7d0e1076fd057f51be762b957e85bc376d606559e12
+    tag: "runtime-security-0.1.50"
+    reference: ghcr.io/moonin-lab/moonin-platform/moonin-portal-ui@sha256:b628aadac62e409a3fddd1789900d0a26ceab6335d494190a7607d13e612d0b5
 
   # Server-side Portal authentication configuration. Create it with:
   # moonin-installer platform install
@@ -613,8 +613,8 @@ moonin-ingestion-api:
       pullPolicy: IfNotPresent
       # This image bootstraps through ClickHouse's built-in default database,
       # so first deployment can create the Moonin analytics database safely.
-      tag: "runtime-security-0.1.48"
-      reference: ghcr.io/moonin-lab/moonin-platform/moonin-ingestion-worker@sha256:351c49d93f056e24f617f5308b71b2384e0c4bdaf8f1e6476a8964ee90d1bd94
+      tag: "runtime-security-0.1.50"
+      reference: ghcr.io/moonin-lab/moonin-platform/moonin-ingestion-worker@sha256:12dd3089240bfeb93ee73ea2a374eb2c5f0f35310b0b8ce4d302e0f84af08858
 
   clickhouse:
     # Create this Secret before deployment. It contains CLICKHOUSE_DSN.

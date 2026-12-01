@@ -2,7 +2,7 @@
 
 > A Helm chart for deploying Moonin Platform on Kubernetes.
 
-Chart version: 0.1.49
+Chart version: 0.1.50
 
 ## Prerequisites
 
@@ -16,7 +16,7 @@ Chart version: 0.1.49
 ## Install from GHCR
 
 ```sh
-helm upgrade --install moonin-platform oci://ghcr.io/moonin-lab/moonin-platform --version 0.1.49 --namespace arguz --create-namespace
+helm upgrade --install moonin-platform oci://ghcr.io/moonin-lab/moonin-platform --version 0.1.50 --namespace arguz --create-namespace
 ```
 
 ## Install from GitHub Pages
@@ -33,7 +33,7 @@ The chart's defaults are in [`values.yaml`](values.yaml). Provide environment-
 specific overrides in a separate values file:
 
 ```sh
-helm upgrade --install moonin-platform oci://ghcr.io/moonin-lab/moonin-platform --version 0.1.49 --namespace arguz --create-namespace --values production-values.yaml
+helm upgrade --install moonin-platform oci://ghcr.io/moonin-lab/moonin-platform --version 0.1.50 --namespace arguz --create-namespace --values production-values.yaml
 ```
 
 The publishing workflow updates the chart version and the OCI install commands
@@ -152,6 +152,19 @@ migraciones `001`–`003` de `Moonin-Alerting` aplicadas a la base de `db-secret
 Estas migraciones son adicionales a la versión 16 de Moonin Installer. Las reglas
 se crean por organización y deben elegir el endpoint
 `/events/security` y sus canales.
+
+Antes de `platform install` o `platform upgrade`, aplique ambos conjuntos de
+migraciones a la base del Secret `db-secret`. `platform upgrade` no aplica SQL.
+El Job `*-runtime-db-check` comprueba el esquema antes de los hooks de ClickHouse
+y JetStream; consulte sus logs si falla. La comprobación no modifica PostgreSQL.
+
+El hook de ClickHouse necesita un DSN alcanzable con permisos de creación y, si
+`clickhouse.requireReplication` está activo, un ClickHouse configurado con Keeper
+y macros de replicación. Si usa celdas adicionales, configure
+`moonin-ingestion-api.clickhouse.cellDSNMapKey` con la clave del Secret de ClickHouse
+que contiene el mapa JSON de ID de celda a DSN. El bootstrap y los workers leen ese
+mismo mapa. El bootstrap valida el motor y la retención de las tablas de seguridad
+existentes; no cambia automáticamente su motor ni su TTL.
 
 Para OTLP configure un canal `runtime_security_otlp` con
 `{"destination_id":"mi-siem"}`. En el Secret `runtime-siem`, la clave

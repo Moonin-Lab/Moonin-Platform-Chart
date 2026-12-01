@@ -99,6 +99,13 @@ spec:
                 secretKeyRef:
                   name: {{ required "moonin-ingestion-api.clickhouse.existingSecret is required" $root.Values.clickhouse.existingSecret | quote }}
                   key: {{ $root.Values.clickhouse.dsnKey | quote }}
+            {{- with $root.Values.clickhouse.cellDSNMapKey }}
+            - name: CLICKHOUSE_CELL_DSN_MAP
+              valueFrom:
+                secretKeyRef:
+                  name: {{ $root.Values.clickhouse.existingSecret | quote }}
+                  key: {{ . | quote }}
+            {{- end }}
             - name: CLICKHOUSE_DATABASE
               value: {{ $root.Values.clickhouse.database | quote }}
             - name: CLICKHOUSE_REPLICATION_PATH
