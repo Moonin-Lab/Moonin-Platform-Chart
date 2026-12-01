@@ -2,7 +2,7 @@
 
 > A Helm chart for deploying Moonin Platform on Kubernetes.
 
-Chart version: 0.1.50
+Chart version: 0.1.51
 
 ## Prerequisites
 
@@ -16,7 +16,7 @@ Chart version: 0.1.50
 ## Install from GHCR
 
 ```sh
-helm upgrade --install moonin-platform oci://ghcr.io/moonin-lab/moonin-platform --version 0.1.50 --namespace arguz --create-namespace
+helm upgrade --install moonin-platform oci://ghcr.io/moonin-lab/moonin-platform --version 0.1.51 --namespace arguz --create-namespace
 ```
 
 ## Install from GitHub Pages
@@ -33,7 +33,7 @@ The chart's defaults are in [`values.yaml`](values.yaml). Provide environment-
 specific overrides in a separate values file:
 
 ```sh
-helm upgrade --install moonin-platform oci://ghcr.io/moonin-lab/moonin-platform --version 0.1.50 --namespace arguz --create-namespace --values production-values.yaml
+helm upgrade --install moonin-platform oci://ghcr.io/moonin-lab/moonin-platform --version 0.1.51 --namespace arguz --create-namespace --values production-values.yaml
 ```
 
 The publishing workflow updates the chart version and the OCI install commands
@@ -155,8 +155,9 @@ se crean por organización y deben elegir el endpoint
 
 Antes de `platform install` o `platform upgrade`, aplique ambos conjuntos de
 migraciones a la base del Secret `db-secret`. `platform upgrade` no aplica SQL.
-El Job `*-runtime-db-check` comprueba el esquema antes de los hooks de ClickHouse
-y JetStream; consulte sus logs si falla. La comprobación no modifica PostgreSQL.
+Moonin Installer `v0.1.0-rc.8` o posterior comprueba ambos esquemas antes de aplicar Helm. El equipo que
+ejecuta Installer debe poder conectarse a PostgreSQL con el DSN del Secret del
+release. Los hooks del chart ejecutan el bootstrap de ClickHouse y JetStream.
 
 El hook de ClickHouse necesita un DSN alcanzable con permisos de creación y, si
 `clickhouse.requireReplication` está activo, un ClickHouse configurado con Keeper
