@@ -3,7 +3,58 @@ entries:
   moonin-platform:
   - apiVersion: v2
     appVersion: runtime-security-0.1.50
-    created: "2026-12-01T04:17:01.357877706Z"
+    created: "2026-12-01T04:30:04.389924208Z"
+    dependencies:
+    - condition: moonin-api.enabled
+      name: moonin-api
+      repository: ""
+      version: '>=0.1.0'
+    - condition: moonin-scaling-rules-api.enabled
+      name: moonin-scaling-rules-api
+      repository: ""
+      version: '>=0.1.0'
+    - condition: moonin-portal-ui.enabled
+      name: moonin-portal-ui
+      repository: ""
+      version: '>=0.1.0'
+    - condition: moonin-admin-ui.enabled
+      name: moonin-admin-ui
+      repository: ""
+      version: '>=0.1.0'
+    - condition: moonin-notifier-engine.enabled
+      name: moonin-notifier-engine
+      repository: ""
+      version: '>=0.1.0'
+    - condition: moonin-mcp-server.enabled
+      name: moonin-mcp-server
+      repository: ""
+      version: '>=0.1.0'
+    - condition: moonin-chatbot-api.enabled
+      name: moonin-chatbot-api
+      repository: ""
+      version: '>=0.1.0'
+    - condition: moonin-billing-sync.enabled
+      name: moonin-billing-sync
+      repository: ""
+      version: '>=0.1.0'
+    - condition: moonin-ai-sync.enabled
+      name: moonin-ai-sync
+      repository: ""
+      version: '>=0.1.0'
+    - condition: moonin-ingestion-api.enabled
+      name: moonin-ingestion-api
+      repository: ""
+      version: '>=0.1.0'
+    description: A Helm chart for Kubernetes
+    digest: 03dfe0f52772870003e965e0c04096430395ea1c81a2526997fea69728af5e22
+    name: moonin-platform
+    type: application
+    urls:
+    - https://Moonin-Lab.github.io/Moonin-Platform-Chart/moonin-platform-0.1.52.tgz
+    version: 0.1.52
+  - apiVersion: v2
+    appVersion: runtime-security-0.1.50
+    created: "2026-12-01T04:30:04.387158184Z"
     dependencies:
     - condition: moonin-api.enabled
       name: moonin-api
@@ -54,7 +105,7 @@ entries:
     version: 0.1.51
   - apiVersion: v2
     appVersion: runtime-security-0.1.50
-    created: "2026-12-01T04:17:01.351714948Z"
+    created: "2026-12-01T04:30:04.384867951Z"
     dependencies:
     - condition: moonin-api.enabled
       name: moonin-api
@@ -105,7 +156,7 @@ entries:
     version: 0.1.50
   - apiVersion: v2
     appVersion: runtime-security-0.1.48
-    created: "2026-12-01T04:17:01.338150626Z"
+    created: "2026-12-01T04:30:04.38021156Z"
     dependencies:
     - condition: moonin-api.enabled
       name: moonin-api
@@ -156,7 +207,7 @@ entries:
     version: 0.1.49
   - apiVersion: v2
     appVersion: runtime-security-0.1.48
-    created: "2026-12-01T04:17:01.332718463Z"
+    created: "2026-12-01T04:30:04.377627753Z"
     dependencies:
     - condition: moonin-api.enabled
       name: moonin-api
@@ -207,7 +258,7 @@ entries:
     version: 0.1.48
   - apiVersion: v2
     appVersion: 20261128-portal-service-data-1
-    created: "2026-12-01T04:17:01.328018545Z"
+    created: "2026-12-01T04:30:04.374870299Z"
     dependencies:
     - condition: moonin-api.enabled
       name: moonin-api
@@ -258,7 +309,7 @@ entries:
     version: 0.1.47
   - apiVersion: v2
     appVersion: 20261128-portal-service-tabs-1
-    created: "2026-12-01T04:17:01.322756765Z"
+    created: "2026-12-01T04:30:04.372778868Z"
     dependencies:
     - condition: moonin-api.enabled
       name: moonin-api
@@ -309,7 +360,7 @@ entries:
     version: 0.1.46
   - apiVersion: v2
     appVersion: 20261128-portal-service-design-1
-    created: "2026-12-01T04:17:01.318883588Z"
+    created: "2026-12-01T04:30:04.370210325Z"
     dependencies:
     - condition: moonin-api.enabled
       name: moonin-api
@@ -360,7 +411,7 @@ entries:
     version: 0.1.45
   - apiVersion: v2
     appVersion: 20261128-portal-errors-1
-    created: "2026-12-01T04:17:01.313451563Z"
+    created: "2026-12-01T04:30:04.368145464Z"
     dependencies:
     - condition: moonin-api.enabled
       name: moonin-api
@@ -411,7 +462,7 @@ entries:
     version: 0.1.44
   - apiVersion: v2
     appVersion: 20261128-portal-service360-1
-    created: "2026-12-01T04:17:01.308912652Z"
+    created: "2026-12-01T04:30:04.365550519Z"
     dependencies:
     - condition: moonin-api.enabled
       name: moonin-api
@@ -462,7 +513,7 @@ entries:
     version: 0.1.43
   - apiVersion: v2
     appVersion: 20261128-portal-applications-1
-    created: "2026-12-01T04:17:01.302223471Z"
+    created: "2026-12-01T04:30:04.363463415Z"
     dependencies:
     - condition: moonin-api.enabled
       name: moonin-api
@@ -513,7 +564,7 @@ entries:
     version: 0.1.42
   - apiVersion: v2
     appVersion: 20261108-runtime-security-cluster-switch-1
-    created: "2026-12-01T04:17:01.29484107Z"
+    created: "2026-12-01T04:30:04.36112698Z"
     dependencies:
     - condition: moonin-api.enabled
       name: moonin-api
@@ -564,7 +615,7 @@ entries:
     version: 0.1.41
   - apiVersion: v2
     appVersion: 20261108-runtime-security-cluster-switch-1
-    created: "2026-12-01T04:17:01.291131288Z"
+    created: "2026-12-01T04:30:04.358943599Z"
     dependencies:
     - condition: moonin-api.enabled
       name: moonin-api
@@ -615,7 +666,7 @@ entries:
     version: 0.1.40
   - apiVersion: v2
     appVersion: 20261108-runtime-security-cluster-switch-1
-    created: "2026-12-01T04:17:01.282317441Z"
+    created: "2026-12-01T04:30:04.354443117Z"
     dependencies:
     - condition: moonin-api.enabled
       name: moonin-api
@@ -666,7 +717,7 @@ entries:
     version: 0.1.39
   - apiVersion: v2
     appVersion: 20261108-runtime-security-cluster-switch-1
-    created: "2026-12-01T04:17:01.278103408Z"
+    created: "2026-12-01T04:30:04.351948234Z"
     dependencies:
     - condition: moonin-api.enabled
       name: moonin-api
@@ -717,7 +768,7 @@ entries:
     version: 0.1.38
   - apiVersion: v2
     appVersion: 20261108-runtime-security-cluster-switch-1
-    created: "2026-12-01T04:17:01.273624465Z"
+    created: "2026-12-01T04:30:04.349306226Z"
     dependencies:
     - condition: moonin-api.enabled
       name: moonin-api
@@ -768,7 +819,7 @@ entries:
     version: 0.1.37
   - apiVersion: v2
     appVersion: 20261108-runtime-security-cluster-switch-1
-    created: "2026-12-01T04:17:01.269818671Z"
+    created: "2026-12-01T04:30:04.347250448Z"
     dependencies:
     - condition: moonin-api.enabled
       name: moonin-api
@@ -819,7 +870,7 @@ entries:
     version: 0.1.35
   - apiVersion: v2
     appVersion: 20261108-runtime-security-cluster-switch-1
-    created: "2026-12-01T04:17:01.264942833Z"
+    created: "2026-12-01T04:30:04.345054879Z"
     dependencies:
     - condition: moonin-api.enabled
       name: moonin-api
@@ -870,7 +921,7 @@ entries:
     version: 0.1.34
   - apiVersion: v2
     appVersion: 0.1.13
-    created: "2026-12-01T04:17:01.261055128Z"
+    created: "2026-12-01T04:30:04.342406133Z"
     dependencies:
     - condition: moonin-api.enabled
       name: moonin-api
@@ -921,7 +972,7 @@ entries:
     version: 0.1.33
   - apiVersion: v2
     appVersion: 0.1.13
-    created: "2026-12-01T04:17:01.255694973Z"
+    created: "2026-12-01T04:30:04.34034626Z"
     dependencies:
     - condition: moonin-api.enabled
       name: moonin-api
@@ -972,7 +1023,7 @@ entries:
     version: 0.1.32
   - apiVersion: v2
     appVersion: 0.1.13
-    created: "2026-12-01T04:17:01.251853381Z"
+    created: "2026-12-01T04:30:04.338158063Z"
     dependencies:
     - condition: moonin-api.enabled
       name: moonin-api
@@ -1023,7 +1074,7 @@ entries:
     version: 0.1.31
   - apiVersion: v2
     appVersion: 0.1.13
-    created: "2026-12-01T04:17:01.248027115Z"
+    created: "2026-12-01T04:30:04.335763983Z"
     dependencies:
     - condition: moonin-api.enabled
       name: moonin-api
@@ -1074,7 +1125,7 @@ entries:
     version: 0.1.30
   - apiVersion: v2
     appVersion: 0.1.13
-    created: "2026-12-01T04:17:01.239869834Z"
+    created: "2026-12-01T04:30:04.330009856Z"
     dependencies:
     - condition: moonin-api.enabled
       name: moonin-api
@@ -1125,7 +1176,7 @@ entries:
     version: 0.1.29
   - apiVersion: v2
     appVersion: 0.1.13
-    created: "2026-12-01T04:17:01.235190691Z"
+    created: "2026-12-01T04:30:04.327100094Z"
     dependencies:
     - condition: moonin-api.enabled
       name: moonin-api
@@ -1176,7 +1227,7 @@ entries:
     version: 0.1.28
   - apiVersion: v2
     appVersion: 0.1.13
-    created: "2026-12-01T04:17:01.231614735Z"
+    created: "2026-12-01T04:30:04.32461042Z"
     dependencies:
     - condition: moonin-api.enabled
       name: moonin-api
@@ -1227,7 +1278,7 @@ entries:
     version: 0.1.27
   - apiVersion: v2
     appVersion: 0.1.13
-    created: "2026-12-01T04:17:01.228045959Z"
+    created: "2026-12-01T04:30:04.322611149Z"
     dependencies:
     - condition: moonin-api.enabled
       name: moonin-api
@@ -1278,7 +1329,7 @@ entries:
     version: 0.1.26
   - apiVersion: v2
     appVersion: 0.1.13
-    created: "2026-12-01T04:17:01.223446213Z"
+    created: "2026-12-01T04:30:04.320159089Z"
     dependencies:
     - condition: moonin-api.enabled
       name: moonin-api
@@ -1329,7 +1380,7 @@ entries:
     version: 0.1.25
   - apiVersion: v2
     appVersion: 0.1.13
-    created: "2026-12-01T04:17:01.219941128Z"
+    created: "2026-12-01T04:30:04.318168881Z"
     dependencies:
     - condition: moonin-api.enabled
       name: moonin-api
@@ -1380,7 +1431,7 @@ entries:
     version: 0.1.24
   - apiVersion: v2
     appVersion: 0.1.13
-    created: "2026-12-01T04:17:01.215531155Z"
+    created: "2026-12-01T04:30:04.315711434Z"
     dependencies:
     - condition: moonin-api.enabled
       name: moonin-api
@@ -1431,7 +1482,7 @@ entries:
     version: 0.1.23
   - apiVersion: v2
     appVersion: 0.1.13
-    created: "2026-12-01T04:17:01.211938536Z"
+    created: "2026-12-01T04:30:04.313685623Z"
     dependencies:
     - condition: moonin-api.enabled
       name: moonin-api
@@ -1482,7 +1533,7 @@ entries:
     version: 0.1.22
   - apiVersion: v2
     appVersion: 0.1.13
-    created: "2026-12-01T04:17:01.207817697Z"
+    created: "2026-12-01T04:30:04.311208689Z"
     dependencies:
     - condition: moonin-api.enabled
       name: moonin-api
@@ -1533,7 +1584,7 @@ entries:
     version: 0.1.21
   - apiVersion: v2
     appVersion: 0.1.13
-    created: "2026-12-01T04:17:01.203202494Z"
+    created: "2026-12-01T04:30:04.309180132Z"
     dependencies:
     - condition: moonin-api.enabled
       name: moonin-api
@@ -1584,7 +1635,7 @@ entries:
     version: 0.1.20
   - apiVersion: v2
     appVersion: 0.1.13
-    created: "2026-12-01T04:17:01.195193725Z"
+    created: "2026-12-01T04:30:04.304693768Z"
     dependencies:
     - condition: moonin-api.enabled
       name: moonin-api
@@ -1635,7 +1686,7 @@ entries:
     version: 0.1.19
   - apiVersion: v2
     appVersion: 0.1.13
-    created: "2026-12-01T04:17:01.191554566Z"
+    created: "2026-12-01T04:30:04.30252532Z"
     dependencies:
     - condition: moonin-api.enabled
       name: moonin-api
@@ -1686,7 +1737,7 @@ entries:
     version: 0.1.16
   - apiVersion: v2
     appVersion: 0.1.12
-    created: "2026-12-01T04:17:01.187119117Z"
+    created: "2026-12-01T04:30:04.300279144Z"
     dependencies:
     - condition: moonin-api.enabled
       name: moonin-api
@@ -1737,7 +1788,7 @@ entries:
     version: 0.1.15
   - apiVersion: v2
     appVersion: 0.1.11
-    created: "2026-12-01T04:17:01.183510036Z"
+    created: "2026-12-01T04:30:04.298236677Z"
     dependencies:
     - condition: moonin-api.enabled
       name: moonin-api
@@ -1788,7 +1839,7 @@ entries:
     version: 0.1.14
   - apiVersion: v2
     appVersion: 0.1.10
-    created: "2026-12-01T04:17:01.179444737Z"
+    created: "2026-12-01T04:30:04.295651378Z"
     dependencies:
     - condition: moonin-api.enabled
       name: moonin-api
@@ -1839,7 +1890,7 @@ entries:
     version: 0.1.13
   - apiVersion: v2
     appVersion: 0.1.10
-    created: "2026-12-01T04:17:01.175403399Z"
+    created: "2026-12-01T04:30:04.293447406Z"
     dependencies:
     - condition: moonin-api.enabled
       name: moonin-api
@@ -1890,7 +1941,7 @@ entries:
     version: 0.1.12
   - apiVersion: v2
     appVersion: 0.1.10
-    created: "2026-12-01T04:17:01.171712736Z"
+    created: "2026-12-01T04:30:04.290901225Z"
     dependencies:
     - condition: moonin-api.enabled
       name: moonin-api
@@ -1941,7 +1992,7 @@ entries:
     version: 0.1.11
   - apiVersion: v2
     appVersion: 0.1.10
-    created: "2026-12-01T04:17:01.167087268Z"
+    created: "2026-12-01T04:30:04.288835092Z"
     dependencies:
     - condition: moonin-api.enabled
       name: moonin-api
@@ -1992,7 +2043,7 @@ entries:
     version: 0.1.10
   - apiVersion: v2
     appVersion: 0.1.9
-    created: "2026-12-01T04:17:01.370732701Z"
+    created: "2026-12-01T04:30:04.39637625Z"
     dependencies:
     - condition: moonin-api.enabled
       name: moonin-api
@@ -2043,7 +2094,7 @@ entries:
     version: 0.1.9
   - apiVersion: v2
     appVersion: 0.1.7
-    created: "2026-12-01T04:17:01.367050641Z"
+    created: "2026-12-01T04:30:04.394380364Z"
     dependencies:
     - condition: moonin-api.enabled
       name: moonin-api
@@ -2094,7 +2145,7 @@ entries:
     version: 0.1.7
   - apiVersion: v2
     appVersion: 0.1.6
-    created: "2026-12-01T04:17:01.361919182Z"
+    created: "2026-12-01T04:30:04.391907584Z"
     dependencies:
     - condition: moonin-api.enabled
       name: moonin-api
@@ -2145,7 +2196,7 @@ entries:
     version: 0.1.6
   - apiVersion: v2
     appVersion: 0.1.5
-    created: "2026-12-01T04:17:01.344462552Z"
+    created: "2026-12-01T04:30:04.382184021Z"
     dependencies:
     - condition: moonin-api.enabled
       name: moonin-api
@@ -2196,7 +2247,7 @@ entries:
     version: 0.1.5
   - apiVersion: v2
     appVersion: 0.1.4
-    created: "2026-12-01T04:17:01.286131658Z"
+    created: "2026-12-01T04:30:04.356873791Z"
     dependencies:
     - condition: moonin-api.enabled
       name: moonin-api
@@ -2247,7 +2298,7 @@ entries:
     version: 0.1.4
   - apiVersion: v2
     appVersion: 0.1.3
-    created: "2026-12-01T04:17:01.24338842Z"
+    created: "2026-12-01T04:30:04.333575893Z"
     dependencies:
     - condition: moonin-api.enabled
       name: moonin-api
@@ -2298,7 +2349,7 @@ entries:
     version: 0.1.3
   - apiVersion: v2
     appVersion: 0.1.2
-    created: "2026-12-01T04:17:01.199710607Z"
+    created: "2026-12-01T04:30:04.306636564Z"
     dependencies:
     - condition: moonin-api.enabled
       name: moonin-api
@@ -2349,7 +2400,7 @@ entries:
     version: 0.1.2
   - apiVersion: v2
     appVersion: 0.1.0
-    created: "2026-12-01T04:17:01.163250798Z"
+    created: "2026-12-01T04:30:04.28620277Z"
     dependencies:
     - condition: moonin-api.enabled
       name: moonin-api
@@ -2400,7 +2451,7 @@ entries:
     version: 0.1.1
   - apiVersion: v2
     appVersion: 0.1.0
-    created: "2026-12-01T04:17:01.15853559Z"
+    created: "2026-12-01T04:30:04.28400677Z"
     dependencies:
     - condition: moonin-api.enabled
       name: moonin-api
@@ -2449,4 +2500,4 @@ entries:
     urls:
     - https://Moonin-Lab.github.io/Moonin-Platform-Chart/moonin-platform-0.1.0.tgz
     version: 0.1.0
-generated: "2026-12-01T04:17:01.154544585Z"
+generated: "2026-12-01T04:30:04.280720177Z"
