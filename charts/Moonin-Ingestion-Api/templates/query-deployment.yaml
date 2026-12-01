@@ -7,7 +7,7 @@ metadata:
   labels:
     {{- include "moonin-ingestion-api.queryLabels" . | nindent 4 }}
 spec:
-  replicas: 1
+  replicas: {{ .Values.queryApi.replicaCount }}
   selector:
     matchLabels:
       {{- include "moonin-ingestion-api.querySelectorLabels" . | nindent 6 }}
@@ -114,8 +114,32 @@ spec:
       affinity:
         {{- toYaml . | nindent 8 }}
       {{- end }}
+      {{- if gt (int .Values.queryApi.replicaCount) 1 }}
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: ScheduleAnyway
+          labelSelector:
+            matchLabels:
+              {{- include "moonin-ingestion-api.querySelectorLabels" . | nindent 14 }}
+      {{- end }}
       {{- with .Values.tolerations }}
       tolerations:
         {{- toYaml . | nindent 8 }}
       {{- end }}
+{{- if gt (int .Values.queryApi.replicaCount) 1 }}
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: {{ include "moonin-ingestion-api.queryFullname" . }}
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "moonin-ingestion-api.queryLabels" . | nindent 4 }}
+spec:
+  maxUnavailable: 1
+  selector:
+    matchLabels:
+      {{- include "moonin-ingestion-api.querySelectorLabels" . | nindent 6 }}
+{{- end }}
 {{- end }}

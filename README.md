@@ -2,7 +2,7 @@
 
 > A Helm chart for deploying Moonin Platform on Kubernetes.
 
-Chart version: 0.1.53
+Chart version: 0.1.54
 
 ## Prerequisites
 
@@ -16,7 +16,7 @@ Chart version: 0.1.53
 ## Install from GHCR
 
 ```sh
-helm upgrade --install moonin-platform oci://ghcr.io/moonin-lab/moonin-platform --version 0.1.53 --namespace arguz --create-namespace
+helm upgrade --install moonin-platform oci://ghcr.io/moonin-lab/moonin-platform --version 0.1.54 --namespace arguz --create-namespace
 ```
 
 ## Install from GitHub Pages
@@ -33,7 +33,7 @@ The chart's defaults are in [`values.yaml`](values.yaml). Provide environment-
 specific overrides in a separate values file:
 
 ```sh
-helm upgrade --install moonin-platform oci://ghcr.io/moonin-lab/moonin-platform --version 0.1.53 --namespace arguz --create-namespace --values production-values.yaml
+helm upgrade --install moonin-platform oci://ghcr.io/moonin-lab/moonin-platform --version 0.1.54 --namespace arguz --create-namespace --values production-values.yaml
 ```
 
 The publishing workflow updates the chart version and the OCI install commands
@@ -85,6 +85,15 @@ bootstrap hooks) publish both `linux/amd64` and `linux/arm64` manifests.
 ### Catálogo de seguridad de runtime
 
 Aplique primero las migraciones de Runtime Security desde Moonin API o Moonin Installer.
+
+Para instalaciones de producción con varios nodos elegibles, configure
+`moonin-ingestion-api.queryApi.replicaCount: 2` en sus valores de Helm. Esto
+habilita un presupuesto de disrupción para desalojos voluntarios y favorece la
+distribución de las réplicas de Query entre nodos. Verifique la distribución
+real tras el despliegue. Mantenga también un mínimo de dos réplicas del Portal
+(`moonin-portal-ui.autoscaling.minReplicas` si usa HPA) y valide por separado
+la redundancia del ingress y de las dependencias de datos. El presupuesto no
+protege contra la pérdida abrupta de un nodo ni hace redundantes esas dependencias.
 Moonin Installer deja el esquema del catálogo, los avisos del proveedor y los registros
 de publicación y las muestras de decisión en la versión 16.
 El archivo que se entrega a `moonin-installer --values` puede configurar los

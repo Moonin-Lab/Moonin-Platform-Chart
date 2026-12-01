@@ -90,6 +90,7 @@ jetstreamBootstrap:
 
 queryApi:
   enabled: false
+  replicaCount: 1
   image:
     repository: us-central1-docker.pkg.dev/arguz-prod/arguz/arguz-ingestion-query-api
     pullPolicy: IfNotPresent
