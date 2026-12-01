@@ -2,7 +2,7 @@ moonin-chatbot-api:
   enabled: true
   image:
     repository: ghcr.io/moonin-lab/moonin-platform/moonin-chatbot-api
-    tag: "platform-0.1.55"
+    tag: "platform-0.1.56"
   mcpInternalUrl: "http://moonin-platform-moonin-mcp-server.arguz.svc.cluster.local:8080"
   license:
     existingSecret: moonin-license
@@ -22,8 +22,8 @@ moonin-api:
   image:
     repository: ghcr.io/moonin-lab/moonin-platform/moonin-api
     pullPolicy: IfNotPresent
-    tag: "platform-0.1.55"
-    reference: ghcr.io/moonin-lab/moonin-platform/moonin-api@sha256:57d52f68112ae939b7fb96e7589c39dba58f3ae21ce79c3f4bf5c74fa96aa8d2
+    tag: "platform-0.1.56"
+    reference: ghcr.io/moonin-lab/moonin-platform/moonin-api@sha256:ee1ebbe4ea9a411246e7ff7059b6900f0bf9a2a29970e9d76088dc09e5dc5b9b
 
   # Moonin API validates this signed license before starting. Kubernetes Secrets
   # are namespace-scoped: create this Secret in the namespace where this Helm
@@ -108,7 +108,7 @@ moonin-scaling-rules-api:
   image:
     repository: ghcr.io/moonin-lab/moonin-platform/moonin-scaling-rules-api
     pullPolicy: IfNotPresent
-    tag: "platform-0.1.55"
+    tag: "platform-0.1.56"
 
   # The Scaling Rules API validates this same signed license before opening
   # database connections or listening on its HTTP ports.
@@ -185,8 +185,8 @@ moonin-portal-ui:
   image:
     repository: ghcr.io/moonin-lab/moonin-platform/moonin-portal-ui
     pullPolicy: IfNotPresent
-    tag: "platform-0.1.55"
-    reference: ghcr.io/moonin-lab/moonin-platform/moonin-portal-ui@sha256:95167b8cc6267beb46f6b42438be88763a069d97954eee9a367e6afc1831eac7
+    tag: "platform-0.1.56"
+    reference: ghcr.io/moonin-lab/moonin-platform/moonin-portal-ui@sha256:5718d67f1aeb42cfd6856c78a5b1915f4e225e6c081611af296d01d9690987ee
 
   # Server-side Portal authentication configuration. Create it with:
   # moonin-installer platform install
@@ -301,7 +301,7 @@ moonin-admin-ui:
   image:
     repository: ghcr.io/moonin-lab/moonin-platform/moonin-admin-ui
     pullPolicy: IfNotPresent
-    tag: "platform-0.1.55"
+    tag: "platform-0.1.56"
 
   license:
     existingSecret: moonin-license
@@ -385,7 +385,7 @@ moonin-notifier-engine:
   image:
     repository: ghcr.io/moonin-lab/moonin-platform/moonin-notifier-engine
     pullPolicy: IfNotPresent
-    tag: "platform-0.1.55"
+    tag: "platform-0.1.56"
   imagePullSecrets: []
   license:
     existingSecret: moonin-license
@@ -467,7 +467,7 @@ moonin-mcp-server:
   image:
     repository: ghcr.io/moonin-lab/moonin-platform/moonin-mcp-server
     pullPolicy: IfNotPresent
-    tag: "platform-0.1.55"
+    tag: "platform-0.1.56"
 
   # MCP validates this same signed license before connecting to PostgreSQL or
   # serving its HTTP endpoint. The installer creates this Secret by default.
@@ -558,19 +558,19 @@ moonin-ingestion-api:
   image:
     repository: ghcr.io/moonin-lab/moonin-platform/moonin-ingestion-api
     pullPolicy: IfNotPresent
-    tag: "platform-0.1.55"
-    reference: ghcr.io/moonin-lab/moonin-platform/moonin-ingestion-api@sha256:5621d1ce438ce9b895c85424063dfeef1fd50ee6d7cd578b714ed71363a47a47
+    tag: "platform-0.1.56"
+    reference: ghcr.io/moonin-lab/moonin-platform/moonin-ingestion-api@sha256:c21346055df1611aa4038b6fe44f39cfa8a89e6b7e5bd1005a4f8bf097e5d892
 
   vulnerabilityCatalog:
     enabled: true
-    image: ghcr.io/moonin-lab/moonin-platform/moonin-vulnerability-catalog@sha256:9835b805408fe2173551ef5ec71f75c3128259b5a3d2fd81e30bb54a7af4b921
+    image: ghcr.io/moonin-lab/moonin-platform/moonin-vulnerability-catalog@sha256:ed1c561402a73ece00421a9304dc51450b7307d5cdfeaf69c39b825c8b82bdd8
 
   runtimeSecurityNotifications:
     enabled: true
-    image: ghcr.io/moonin-lab/moonin-platform/moonin-alerting-evaluator@sha256:71c0afc169f30b35f9ae27f806a9214561b23e4e0345876e7c112dc2f21e3df6
+    image: ghcr.io/moonin-lab/moonin-platform/moonin-alerting-evaluator@sha256:76551b4b7bcbea95579ee40614aff4feb693cc0d4e5ce562bacafd33e51afeac
     sender:
       enabled: true
-      image: ghcr.io/moonin-lab/moonin-platform/moonin-alerting-sender@sha256:b5f8eefc9ba85498ac49f2a881f368798549046a5936a2d40e13611c83f66d66
+      image: ghcr.io/moonin-lab/moonin-platform/moonin-alerting-sender@sha256:10d89e61b6185c712d60dcb9ba6d84884069fe7deaa5e1cdb759c5b36123cdae
 
   api:
     enabled: true
@@ -613,8 +613,8 @@ moonin-ingestion-api:
       pullPolicy: IfNotPresent
       # This image bootstraps through ClickHouse's built-in default database,
       # so first deployment can create the Moonin analytics database safely.
-      tag: "platform-0.1.55"
-      reference: ghcr.io/moonin-lab/moonin-platform/moonin-ingestion-worker@sha256:657a6e58474a306350cef35c1867e5bea705e1c55b9c598a141b4b679a1ded37
+      tag: "platform-0.1.56"
+      reference: ghcr.io/moonin-lab/moonin-platform/moonin-ingestion-worker@sha256:112edc4e672dc28afbc6f7dfb9758421c59a4d7d3bbd341c3b8f720c38afef8c
 
   clickhouse:
     # Create this Secret before deployment. It contains CLICKHOUSE_DSN.
@@ -645,8 +645,8 @@ moonin-ingestion-api:
     image:
       repository: ghcr.io/moonin-lab/moonin-platform/moonin-ingestion-query-api
       pullPolicy: IfNotPresent
-      tag: "platform-0.1.55"
-      reference: ghcr.io/moonin-lab/moonin-platform/moonin-ingestion-query-api@sha256:e1c0e54ea1775a4a897cafc76efa1693c6a9d2dec56746a98341fc8e997f8190
+      tag: "platform-0.1.56"
+      reference: ghcr.io/moonin-lab/moonin-platform/moonin-ingestion-query-api@sha256:654c6d946b4a1c1d42c1040f4aa1c7296fd207f2a4056177f2ffc4777ed5b221
 
   jetstreamBootstrap:
     enabled: true
@@ -689,7 +689,7 @@ moonin-billing-sync:
   image:
     repository: ghcr.io/moonin-lab/moonin-platform/moonin-billing-sync
     pullPolicy: IfNotPresent
-    tag: "platform-0.1.55"
+    tag: "platform-0.1.56"
 
   imagePullSecrets: []
   nameOverride: ""
@@ -736,7 +736,7 @@ moonin-ai-sync:
   image:
     repository: ghcr.io/moonin-lab/moonin-platform/moonin-ai-sync
     pullPolicy: IfNotPresent
-    tag: "platform-0.1.55"
+    tag: "platform-0.1.56"
 
   nameOverride: ""
   fullnameOverride: ""
