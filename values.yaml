@@ -185,8 +185,8 @@ moonin-portal-ui:
   image:
     repository: ghcr.io/moonin-lab/moonin-platform/moonin-portal-ui
     pullPolicy: IfNotPresent
-    tag: "runtime-security-0.1.50"
-    reference: ghcr.io/moonin-lab/moonin-platform/moonin-portal-ui@sha256:b628aadac62e409a3fddd1789900d0a26ceab6335d494190a7607d13e612d0b5
+    tag: "runtime-security-0.1.53"
+    reference: ghcr.io/moonin-lab/moonin-platform/moonin-portal-ui@sha256:7d54598ea801d4504913e6a1afa027dfa444b1f7a20933f3e244bd5ce6ee13f9
 
   # Server-side Portal authentication configuration. Create it with:
   # moonin-installer platform install
