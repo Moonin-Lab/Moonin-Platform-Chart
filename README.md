@@ -2,7 +2,7 @@
 
 > A Helm chart for deploying Moonin Platform on Kubernetes.
 
-Chart version: 0.1.51
+Chart version: 0.1.52
 
 ## Prerequisites
 
@@ -16,7 +16,7 @@ Chart version: 0.1.51
 ## Install from GHCR
 
 ```sh
-helm upgrade --install moonin-platform oci://ghcr.io/moonin-lab/moonin-platform --version 0.1.51 --namespace arguz --create-namespace
+helm upgrade --install moonin-platform oci://ghcr.io/moonin-lab/moonin-platform --version 0.1.52 --namespace arguz --create-namespace
 ```
 
 ## Install from GitHub Pages
@@ -33,7 +33,7 @@ The chart's defaults are in [`values.yaml`](values.yaml). Provide environment-
 specific overrides in a separate values file:
 
 ```sh
-helm upgrade --install moonin-platform oci://ghcr.io/moonin-lab/moonin-platform --version 0.1.51 --namespace arguz --create-namespace --values production-values.yaml
+helm upgrade --install moonin-platform oci://ghcr.io/moonin-lab/moonin-platform --version 0.1.52 --namespace arguz --create-namespace --values production-values.yaml
 ```
 
 The publishing workflow updates the chart version and the OCI install commands
@@ -77,6 +77,10 @@ Run the focused render and lint regression tests (Helm and Ruby required):
 ```sh
 ruby tests/ai_sync_render_test.rb
 ```
+
+Before publishing, `bash scripts/verify-multiarch-images.sh .` checks that all
+images rendered by the default Platform values (including Helm test and
+bootstrap hooks) publish both `linux/amd64` and `linux/arm64` manifests.
 
 ### Catálogo de seguridad de runtime
 

@@ -117,7 +117,7 @@ queryApi:
     redisTimeout: 2s
   redis:
     enabled: false
-    image: redis:7.4-alpine
+    image: docker.io/library/redis:7.4-alpine@sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe
     port: 6379
     maxmemory: 1gb
     maxmemoryPolicy: allkeys-lru

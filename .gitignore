@@ -1,3 +1,4 @@
 *.sh
+!scripts/verify-multiarch-images.sh
 /dist/
 values-local.yaml

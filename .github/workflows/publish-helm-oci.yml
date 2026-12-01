@@ -28,6 +28,9 @@ jobs:
       - name: Lint chart
         run: helm lint .
 
+      - name: Verify published image architectures
+        run: bash scripts/verify-multiarch-images.sh .
+
       - name: Package chart
         run: |
           set -euo pipefail
