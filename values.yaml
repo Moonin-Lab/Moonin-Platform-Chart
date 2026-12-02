@@ -558,8 +558,8 @@ moonin-ingestion-api:
   image:
     repository: ghcr.io/moonin-lab/moonin-platform/moonin-ingestion-api
     pullPolicy: IfNotPresent
-    tag: "platform-0.1.57"
-    reference: ghcr.io/moonin-lab/moonin-platform/moonin-ingestion-api@sha256:48382bdaca1c646f404a31ce533983205d843ae7470c205befade00668d3755c
+    tag: "platform-0.1.58"
+    reference: ghcr.io/moonin-lab/moonin-platform/moonin-ingestion-api@sha256:857ee5e312c0e22d3814be38665c3e686226d02ae4713cd61f77789f54036edd
 
   vulnerabilityCatalog:
     enabled: true
